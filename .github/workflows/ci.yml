@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: ikromjonblog
+          POSTGRES_USER: blog
+          POSTGRES_PASSWORD: parol
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      SECRET_KEY: ci-uchun-maxfiy-kalit
+      DEBUG: "True"
+      DATABASE_URL: postgres://blog:parol@localhost:5432/ikromjonblog
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Paketlarni o'rnatish
+        run: pip install -r requirements-dev.txt
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Migratsiyalar yangilanganini tekshirish
+        run: python manage.py makemigrations --check --dry-run
+
+      - name: Testlar
+        run: python manage.py test
