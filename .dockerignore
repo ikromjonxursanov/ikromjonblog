@@ -1,7 +1,14 @@
+.git/
+.github/
+.idea/
+.vscode/
 venv/
+.venv/
 __pycache__/
+*.py[cod]
 
-*.pyc
-db.sqlite3
 .env
-.git
+db.sqlite3
+staticfiles/
+media/
+*.log

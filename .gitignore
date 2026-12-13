@@ -1,3 +1,18 @@
-.env
+# Python
+.ruff_cache/
 __pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Django
+.env
 db.sqlite3
+/staticfiles/
+/media/
+*.log
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
