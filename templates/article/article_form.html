@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}
+    {% if object %}Maqolani tahrirlash{% else %}Yangi maqola{% endif %}
+{% endblock title %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-9">
+        <h1 class="h3 mb-3">
+            {% if object %}Maqolani tahrirlash{% else %}Yangi maqola{% endif %}
+        </h1>
+
+        <p class="text-muted small">
+            Matn <a href="https://www.markdownguide.org/basic-syntax/" target="_blank"
+               rel="noopener">Markdown</a> formatida yoziladi.
+        </p>
+
+        <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+            {{ form|crispy }}
+            <button type="submit" class="btn btn-primary">Saqlash</button>
+            <a href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'article_list' %}{% endif %}"
+               class="btn btn-link">Bekor qilish</a>
+        </form>
+    </div>
+</div>
+{% endblock content %}

@@ -1,31 +1,38 @@
 {% extends 'base.html' %}
-{% load static %}
-{% block title %} Bosh sahifa {% endblock title%}
+
+{% block title %}Bosh sahifa{% endblock title %}
 
 {% block content %}
-    {% if user.is_authenticated %}
-<!--        {{ user.username }}-->
-        <form action="{% url 'logout' %}" method="post" style="display:inline;">
-        {%csrf_token %}
-        <section class="page-bg">
-           <div class="oval-box">
-              <h1>Bizning saytga xush kelibsiz</h1><br>
-              <p>Bu yerda siz <strong>dasturlash</strong> va <strong>dasturchilikka</strong> oid so'ngi yangiliklardan xabardor bo'lasiz.</p>
-              <a href="{% url 'article' %}" class="btn btn-success">Xabarlarni ko'rish</a>
-               <button type="submit" class="btn btn-outline-danger">Chiqib ketish</button>
-           </div>
-        </section>
-        </form>
-    {% else %}
-        <seqtion>
-            <div class="page-bg">
-                <div class="oval-box">
-                    <h1 style="color:red;">Assalomu alaykum foydalanuvchi, <br><br>Siz saytga kirmagansiz!</h1>
+<section class="hero p-4 p-md-5 rounded-3 mb-4">
+    <h1 class="h2">Dasturlash haqida o'zbek tilida</h1>
+    <p class="lead mb-4">
+        Bu yerda dasturlash va dasturchilikka oid maqolalar, tajriba va yangiliklar chop etiladi.
+    </p>
+    <a href="{% url 'article_list' %}" class="btn btn-primary">Maqolalarni o'qish</a>
+    {% if not user.is_authenticated %}
+        <a href="{% url 'signup' %}" class="btn btn-outline-secondary">Ro'yxatdan o'tish</a>
+    {% endif %}
+</section>
+
+{% if latest_articles %}
+    <h2 class="h5 mb-3">So'nggi maqolalar</h2>
+    <div class="row g-3">
+        {% for article in latest_articles %}
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h3 class="h6 card-title">
+                            <a class="stretched-link text-decoration-none"
+                               href="{{ article.get_absolute_url }}">{{ article.title }}</a>
+                        </h3>
+                        <p class="card-text text-muted small mb-0">{{ article.summary }}</p>
+                    </div>
+                    <div class="card-footer bg-transparent text-muted small">
+                        {{ article.created_at|date:"d.m.Y" }}
+                    </div>
                 </div>
             </div>
-        </seqtion>
-    {% endif %}
+        {% endfor %}
+    </div>
+{% endif %}
 {% endblock content %}
-
-
-

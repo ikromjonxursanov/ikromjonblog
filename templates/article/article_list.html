@@ -1,45 +1,67 @@
 {% extends 'base.html' %}
-{% block title %} Postlar {% endblock title %}
+
+{% block title %}Maqolalar{% endblock title %}
 
 {% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h1 class="h3 mb-0">Maqolalar</h1>
+    <form method="get" class="d-flex gap-2" role="search">
+        <input type="search" name="q" value="{{ query }}" class="form-control form-control-sm"
+               placeholder="Qidirish..." aria-label="Maqolalar ichidan qidirish">
+        <button class="btn btn-sm btn-outline-secondary" type="submit">Qidirish</button>
+    </form>
+</div>
 
-    {% for article in object_list %}
-        <div class="card" style="">
+{% if query %}
+    <p class="text-muted">&laquo;{{ query }}&raquo; bo'yicha {{ page_obj.paginator.count }} ta natija.</p>
+{% endif %}
 
-            <div class="card-header">
-                <span class="font-weight-bold"><a href="{% url 'article_detail' article.pk %}">
-                    <h2>{{ article.title }}</h2></a>
-                </span>
+<div class="row g-4">
+    {% for article in articles %}
+        <div class="col-md-6">
+            <div class="card h-100">
+                {% if article.photo %}
+                    <img class="card-img-top article-cover" src="{{ article.photo.url }}"
+                         alt="{{ article.title }}" loading="lazy">
+                {% endif %}
+                <div class="card-body">
+                    <h2 class="h5 card-title">
+                        <a class="text-decoration-none" href="{{ article.get_absolute_url }}">
+                            {{ article.title }}
+                        </a>
+                    </h2>
+                    <p class="card-text text-muted">{{ article.summary }}</p>
+                </div>
+                <div class="card-footer bg-transparent d-flex justify-content-between small text-muted">
+                    <span>{{ article.author }}</span>
+                    <span>{{ article.created_at|date:"d.m.Y" }}</span>
+                </div>
             </div>
         </div>
-    {% if article.photo %}
-        <img class="card-img-top" src="{{ article.photo.url }}" alt="{{ article.title }}">
-    {% endif %}
-        <div class="card-body">
-            {{ article.summary }} ...<a href="{% url 'article_detail' article.pk %}">Batafsil </a>
+    {% empty %}
+        <div class="col">
+            <p class="text-muted">Hozircha maqola yo'q.</p>
         </div>
-        <div class="card-footer text-left text-muted">
-            <span class="text-muted">Muallif: {{ article.author |title }} {{ article.data }}</span>
-        </div>
-
-      <br/>
     {% endfor %}
+</div>
+
+{% if is_paginated %}
+    <nav class="mt-4" aria-label="Sahifalar">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?{% if query %}q={{ query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Oldingi</a>
+                </li>
+            {% endif %}
+            <li class="page-item disabled">
+                <span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+            </li>
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?{% if query %}q={{ query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Keyingi</a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endif %}
 {% endblock content %}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

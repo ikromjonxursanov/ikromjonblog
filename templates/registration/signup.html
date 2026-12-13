@@ -1,16 +1,16 @@
-{% extends 'base.html' %}
-
+{% extends 'registration/_auth_base.html' %}
 {% load crispy_forms_tags %}
 
-{% block title %} Ro'yxatdan o'tish {% endblock title %}
+{% block title %}Ro'yxatdan o'tish{% endblock title %}
+{% block card_title %}Ro'yxatdan o'tish{% endblock card_title %}
 
-{% block content %}
-    <h2>Ro'yxatdan o'tish</h2>
-    <form method="post">
-        {% csrf_token %}
-        {{ form|crispy}}
-         <button type="submit" class="btn btn-success">Ro'yxatdan o'tish</button>
-
-
-    </form>
-{% endblock content %}
+{% block card_body %}
+<form method="post" novalidate>
+    {% csrf_token %}
+    {{ form|crispy }}
+    <button type="submit" class="btn btn-primary w-100">Ro'yxatdan o'tish</button>
+</form>
+<p class="mt-3 mb-0 small">
+    Hisobingiz bormi? <a href="{% url 'login' %}">Kirish</a>
+</p>
+{% endblock card_body %}

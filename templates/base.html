@@ -1,91 +1,93 @@
-
 {% load static %}
 <!DOCTYPE html>
 <html lang="uz">
-
 <head>
     <meta charset="utf-8">
-    <title>{% block title %}IKROMJON BLOG{% endblock title %}</title>
-
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Ikromjon blog{% endblock title %}</title>
+    <meta name="description" content="{% block description %}Dasturlash va dasturchilik haqida maqolalar.{% endblock description %}">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'assets/home.css' %}">
-
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
-<body class="bg-light">
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+<body class="d-flex flex-column min-vh-100">
 
-        <a href="{% url 'home' %}" class="btn btn-outline-dark">Home <br>
-            <img src="{% static 'assets/img/logo.png' %}" width="40" height="40"
-                 class="d-inline-block align-top" alt="">
-            IKROMJON BLOG
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'home' %}">
+            <img src="{% static 'assets/img/logo.png' %}" width="32" height="32" alt="">
+            <span>Ikromjon blog</span>
         </a>
-        <button class="navbar-toggler" type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#navbarSupportedContent"
-                aria-controls="navbarSupportedContent"
-                aria-expanded="false"
-                aria-label="Toggle navigation">
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#mainNav" aria-controls="mainNav"
+                aria-expanded="false" aria-label="Menyuni ochish">
             <span class="navbar-toggler-icon"></span>
         </button>
 
-        <div class="collapse navbar-collapse" id="navbarSupportedContent">
-            {% if user.is_authenticated %}
-            <ul class="navbar-nav ms-auto">
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#"
-                       id="navbarDropdown" role="button"
-                       data-bs-toggle="dropdown"
-                       aria-expanded="false">
-                        <button class="btn btn-outline-dark">MENU</button>
-<!--                        {{ user.username| capfirst }}-->
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end"
-                        aria-labelledby="navbarDropdown">
-
-                        <li><a class="dropdown-item" href="{% url 'yangi_post' %}">Yangi post yozish</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="{% url 'password_change' %}"> Kalit so'zni almashtirish</a>
-                        </li><li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item"  href="{% url 'home' %}">Bosh sahifa</a></li>
-
-                    </ul>
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'article_list' %}">Maqolalar</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'about' %}">Sayt haqida</a>
                 </li>
             </ul>
-            {% else %}
-            <form class="d-flex ms-auto">
-                <a href="{% url 'login' %}" class="btn btn-outline-light">
-                    kirish
-                </a>
-                <a href="{% url 'signup' %}" class="btn btn-outline-light">
-                    Ro'yxatdan o'tish
-                </a>
-<!--                <a href="{% url 'home' %}" class="btn btn-outline-light">-->
-<!--                    Chiqib ketish-->
-                </a>
-                 <a href="{% url 'password_change' %}" class="btn btn-outline-light">
-                     Kalit so'zni almashtrish
-                 </a>
 
-            </form>
-            {% endif %}
-      </div>
-    </nav>
-
-    <main>
-        <div class="container">
-            {% block content %}
-            {% endblock content %}
+            <ul class="navbar-nav">
+                {% if user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'article_new' %}">Yangi maqola</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button"
+                           data-bs-toggle="dropdown" aria-expanded="false">
+                            {{ user.username|capfirst }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <a class="dropdown-item" href="{% url 'password_change' %}">
+                                    Parolni o'zgartirish
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form method="post" action="{% url 'logout' %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="dropdown-item">Chiqish</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'login' %}">Kirish</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="btn btn-primary btn-sm ms-lg-2" href="{% url 'signup' %}">
+                            Ro'yxatdan o'tish
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
         </div>
-    </main>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    </div>
+</nav>
+
+<main class="flex-grow-1 py-4">
+    <div class="container">
+        {% include "includes/messages.html" %}
+        {% block content %}{% endblock content %}
+    </div>
+</main>
+
+<footer class="border-top py-3 mt-auto">
+    <div class="container text-muted small">
+        Ikromjon blog &middot; Django bilan yaratilgan
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
-
-
-
-
-
-
-

@@ -1,0 +1,9 @@
+{% extends 'registration/_auth_base.html' %}
+
+{% block title %}Chiqildi{% endblock title %}
+{% block card_title %}Siz tizimdan chiqdingiz{% endblock card_title %}
+
+{% block card_body %}
+<a href="{% url 'login' %}" class="btn btn-primary">Qayta kirish</a>
+<a href="{% url 'home' %}" class="btn btn-link">Bosh sahifa</a>
+{% endblock card_body %}
