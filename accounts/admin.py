@@ -1,24 +1,35 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
-from .forms import CustomUserCreationForm, CustomUserChangeForm
-from .models import CustomUser
-# Register your models here.
 
+from .forms import CustomUserChangeForm, CustomUserCreationForm
+from .models import CustomUser
+
+
+@admin.register(CustomUser)
 class CustomUserAdmin(UserAdmin):
+    model = CustomUser
     add_form = CustomUserCreationForm
     form = CustomUserChangeForm
-    model = CustomUser
-    list_display =('email', 'username', 'first_name','age', 'is_staff')
-    fieldsets = UserAdmin.fieldsets + (
-    (None, {'fields': ('age',)}),
-    )
 
+    list_display = ("username", "email", "first_name", "last_name", "age", "is_staff")
+    list_filter = ("is_staff", "is_superuser", "is_active")
+    search_fields = ("username", "email", "first_name", "last_name")
+
+    fieldsets = UserAdmin.fieldsets + (("Qo'shimcha", {"fields": ("age",)}),)
     add_fieldsets = (
-        (None, {
-            'classes': ('wide',),
-            'fields': ('username', 'first_name', 'last_name', 'email', 'age', 'password1', 'password2'),
-        }),
+        (
+            None,
+            {
+                "classes": ("wide",),
+                "fields": (
+                    "username",
+                    "first_name",
+                    "last_name",
+                    "email",
+                    "age",
+                    "password1",
+                    "password2",
+                ),
+            },
+        ),
     )
-
-
-admin.site.register(CustomUser, CustomUserAdmin)
