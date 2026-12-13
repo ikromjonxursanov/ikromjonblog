@@ -1,41 +1,89 @@
+from django.conf import settings
 from django.db import models
 from django.urls import reverse
-from ckeditor.fields import RichTextField
-from django.conf import settings
-from django.contrib.auth import get_user_model
-from django.conf.urls.static import static
+from django.utils.html import strip_tags
+from django.utils.text import Truncator
 
-# Create your models here.
+from .rendering import render_markdown
+
+
+class PublishedArticleManager(models.Manager):
+    """Faqat e'lon qilingan maqolalarni qaytaradi."""
+
+    def get_queryset(self):
+        return super().get_queryset().filter(status=Article.Status.PUBLISHED)
+
+
 class Article(models.Model):
-    title = models.CharField(max_length=255)
-    summary = models.CharField(max_length=255, blank=True)
-    body = RichTextField()
-    photo=models.ImageField(upload_to='images/', blank=True, null=True)
-    date=models.DateTimeField(auto_now_add=True)
+    class Status(models.TextChoices):
+        DRAFT = "draft", "Qoralama"
+        PUBLISHED = "published", "E'lon qilingan"
+
+    title = models.CharField("sarlavha", max_length=255)
+    summary = models.CharField("qisqacha mazmun", max_length=255, blank=True)
+    body = models.TextField("matn", help_text="Markdown formatida yoziladi.")
+    photo = models.ImageField("rasm", upload_to="images/%Y/%m/", blank=True)
+    status = models.CharField(
+        "holati",
+        max_length=10,
+        choices=Status.choices,
+        default=Status.PUBLISHED,
+    )
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
-        )
+        related_name="articles",
+        verbose_name="muallif",
+    )
+    created_at = models.DateTimeField("yaratilgan sana", auto_now_add=True)
+    updated_at = models.DateTimeField("tahrirlangan sana", auto_now=True)
 
-    # class Post(models.Model):
-    #     content = RichTextField()
+    objects = models.Manager()
+    published = PublishedArticleManager()
+
+    class Meta:
+        ordering = ("-created_at",)
+        indexes = [models.Index(fields=["-created_at"])]
+        verbose_name = "maqola"
+        verbose_name_plural = "maqolalar"
 
     def __str__(self):
         return self.title
 
+    def save(self, *args, **kwargs):
+        if not self.summary:
+            plain_text = strip_tags(render_markdown(self.body))
+            self.summary = Truncator(plain_text).chars(200)
+        super().save(*args, **kwargs)
+
     def get_absolute_url(self):
-        return reverse('article_detail', args=[str(self.id)])
+        return reverse("article_detail", args=[self.pk])
+
+
 
 class Comment(models.Model):
-    article = models.ForeignKey(Article, on_delete=models.CASCADE, related_name='comments')
-    comment = models.CharField(max_length=150)
-    author = models.ForeignKey(
-        get_user_model(),
+    article = models.ForeignKey(
+        Article,
         on_delete=models.CASCADE,
+        related_name="comments",
+        verbose_name="maqola",
     )
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="comments",
+        verbose_name="muallif",
+    )
+    body = models.CharField("izoh", max_length=500)
+    created_at = models.DateTimeField("sana", auto_now_add=True)
+
+    class Meta:
+        ordering = ("-created_at",)
+        verbose_name = "izoh"
+        verbose_name_plural = "izohlar"
 
     def __str__(self):
-        return self.comment
+        return Truncator(self.body).chars(50)
 
     def get_absolute_url(self):
-        return reverse('article_list')
+        return self.article.get_absolute_url()

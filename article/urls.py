@@ -1,15 +1,19 @@
 from django.urls import path
+
 from .views import (
+    ArticleCreateView,
+    ArticleDeleteView,
+    ArticleDetailView,
     ArticleListView,
     ArticleUpdateView,
-    ArticleConfirmDeleteView,
-    ArticleDetailView,
-    ArticleCreateView,
+    CommentCreateView,
 )
+
 urlpatterns = [
-    path('yangi_post/', ArticleCreateView.as_view(), name='yangi_post'),
-    path('<int:pk>/edit/', ArticleUpdateView.as_view(), name='article_edit'),
-    path('<int:pk>/', ArticleDetailView.as_view(), name='article_detail'),
-    path('<int:pk>/delete/', ArticleConfirmDeleteView.as_view(), name='article_confirm_delete'),
-    path('', ArticleListView.as_view(), name='article_list'),
+    path("", ArticleListView.as_view(), name="article_list"),
+    path("new/", ArticleCreateView.as_view(), name="article_new"),
+    path("<int:pk>/", ArticleDetailView.as_view(), name="article_detail"),
+    path("<int:pk>/edit/", ArticleUpdateView.as_view(), name="article_edit"),
+    path("<int:pk>/delete/", ArticleDeleteView.as_view(), name="article_delete"),
+    path("<int:pk>/comment/", CommentCreateView.as_view(), name="comment_new"),
 ]
