@@ -1,11 +1,16 @@
-from django.shortcuts import render
 from django.views.generic import TemplateView
-# Create your views here.
+
+from article.models import Article
+
 
 class HomePageView(TemplateView):
-    template_name = 'home.html'
+    template_name = "home.html"
 
-class CreateView(TemplateView):
-    template_name ='article_list.html'
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["latest_articles"] = Article.published.select_related("author")[:3]
+        return context
 
 
+class AboutPageView(TemplateView):
+    template_name = "about.html"
